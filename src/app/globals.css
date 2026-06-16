@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fcfaf6;
+  --foreground: #14213d;
+  --surface: #fffdf8;
+  --surface-strong: #fff6e5;
+  --muted: #6b7280;
+  --border: #e8dcc8;
+  --brand: #d97706;
+  --brand-strong: #92400e;
+  --accent: #0f766e;
+  --danger: #b91c1c;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-manrope);
+  --font-display: var(--font-playfair);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-manrope), sans-serif;
+  background-image:
+    radial-gradient(circle at top left, rgba(217, 119, 6, 0.15), transparent 24rem),
+    radial-gradient(circle at top right, rgba(15, 118, 110, 0.12), transparent 20rem),
+    linear-gradient(180deg, #fffdf8 0%, #fcfaf6 100%);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+input,
+select,
+textarea {
+  outline: none;
+}
+
+.page-shell {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+.panel {
+  @apply rounded-[1.75rem] border border-border/90 bg-surface/95 shadow-[0_18px_50px_rgba(20,33,61,0.07)];
+}
+
+.eyebrow {
+  @apply inline-flex items-center rounded-full border border-brand/20 bg-brand/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-brand-strong;
+}
+
+.section-title {
+  @apply font-display text-3xl text-foreground sm:text-4xl;
+}
+
+.muted-copy {
+  @apply text-sm leading-7 text-muted sm:text-base;
+}
+
+.input-field {
+  @apply w-full rounded-2xl border border-border bg-white px-4 py-3 text-sm text-foreground placeholder:text-muted/70 focus:border-brand focus:ring-2 focus:ring-brand/20;
+}
+
+.table-wrap {
+  @apply overflow-x-auto rounded-[1.5rem] border border-border bg-white;
+}
+
+.pill {
+  @apply inline-flex items-center rounded-full border border-border bg-white px-3 py-1 text-xs font-medium text-muted;
+}
