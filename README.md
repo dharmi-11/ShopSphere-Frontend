@@ -138,8 +138,8 @@ NEXT_PUBLIC_API_URL=https://your-backend-url.onrender.com/api
 
 ## GitHub And Live Link Placeholders
 
-- GitHub Repo: `ADD_FRONTEND_GITHUB_LINK_HERE`
-- Live Site: `ADD_FRONTEND_VERCEL_LINK_HERE`
+- GitHub Repo: [https://github.com/dharmi-11/ShopSphere-Frontend](https://github.com/dharmi-11/ShopSphere-Frontend)
+- Live Site: [https://shopsphere-frontend-snowy.vercel.app](https://shopsphere-frontend-snowy.vercel.app)
 
 ## College-Friendly Explanation
 
