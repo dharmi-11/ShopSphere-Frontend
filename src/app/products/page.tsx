@@ -3,6 +3,10 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { apiRequest } from "@/lib/api";
+import {
+  getFallbackCategories,
+  getFallbackProductList,
+} from "@/lib/catalog-fallback";
 import { buildProductQuery } from "@/lib/query";
 import { Category, ProductListResponse } from "@/types";
 import { ProductCard } from "@/components/products/product-card";
@@ -23,9 +27,19 @@ function ProductsPageContent() {
   const [minPrice, setMinPrice] = useState(searchParams.get("minPrice") ?? "");
   const [maxPrice, setMaxPrice] = useState(searchParams.get("maxPrice") ?? "");
   const [sortBy, setSortBy] = useState(searchParams.get("sortBy") ?? "latest");
+  const [isUsingFallback, setIsUsingFallback] = useState(false);
 
   useEffect(() => {
-    void apiRequest<Category[]>("/categories").then(setCategories);
+    async function loadCategories() {
+      try {
+        const response = await apiRequest<Category[]>("/categories");
+        setCategories(response);
+      } catch {
+        setCategories(getFallbackCategories());
+      }
+    }
+
+    void loadCategories();
   }, []);
 
   useEffect(() => {
@@ -43,6 +57,18 @@ function ProductsPageContent() {
 
         const response = await apiRequest<ProductListResponse>(`/products${query}`);
         setProducts(response);
+        setIsUsingFallback(false);
+      } catch {
+        setProducts(
+          getFallbackProductList({
+            search,
+            category,
+            minPrice: minPrice ? Number(minPrice) : undefined,
+            maxPrice: maxPrice ? Number(maxPrice) : undefined,
+            sortBy,
+          }),
+        );
+        setIsUsingFallback(true);
       } finally {
         setIsLoading(false);
       }
@@ -58,6 +84,14 @@ function ProductsPageContent() {
         title="Search, filter, and explore the complete ShopSphere product collection"
         description="The filters below connect directly to backend query parameters, making this page excellent for explaining REST APIs in viva."
       />
+
+      {isUsingFallback ? (
+        <div className="mt-6 rounded-[1.5rem] border border-amber-200 bg-amber-50 px-5 py-4 text-sm leading-7 text-amber-900">
+          The backend catalog API is not responding right now, so these products are
+          coming from built-in demo data. Search and filters still work, but cart and
+          checkout require the live backend.
+        </div>
+      ) : null}
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[320px_1fr]">
         <aside className="panel h-fit space-y-5 p-6">

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { apiRequest } from "@/lib/api";
+import { getFallbackProductBySlug } from "@/lib/catalog-fallback";
 import { formatCurrency } from "@/lib/format";
 import { Product } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -19,16 +20,24 @@ export function ProductDetailsView({ slug }: { slug: string }) {
   const [product, setProduct] = useState<Product | null>(null);
   const [quantity, setQuantity] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
+  const [isUsingFallback, setIsUsingFallback] = useState(false);
 
   useEffect(() => {
     async function fetchProduct() {
       try {
         const response = await apiRequest<Product>(`/products/slug/${slug}`);
         setProduct(response);
+        setIsUsingFallback(false);
       } catch (error) {
-        toast.error(
-          error instanceof Error ? error.message : "Unable to load product.",
-        );
+        const fallbackProduct = getFallbackProductBySlug(slug);
+        setProduct(fallbackProduct);
+        setIsUsingFallback(Boolean(fallbackProduct));
+
+        if (!fallbackProduct) {
+          toast.error(
+            error instanceof Error ? error.message : "Unable to load product.",
+          );
+        }
       } finally {
         setIsLoading(false);
       }
@@ -69,12 +78,18 @@ export function ProductDetailsView({ slug }: { slug: string }) {
 
   return (
     <section className="page-shell py-12">
+      {isUsingFallback ? (
+        <div className="mb-6 rounded-[1.5rem] border border-amber-200 bg-amber-50 px-5 py-4 text-sm leading-7 text-amber-900">
+          This product page is using built-in demo data because the live backend is not
+          responding. Adding to cart still requires the backend.
+        </div>
+      ) : null}
       <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
         <div className="panel overflow-hidden">
           <div className="relative min-h-[26rem]">
             <Image
-            src={product.imageUrl}
-            alt={product.name}
+              src={product.imageUrl}
+              alt={product.name}
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover"

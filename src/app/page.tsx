@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, ShieldCheck, ShoppingCart, Sparkles } from "lucide-react";
 import { apiRequest } from "@/lib/api";
+import { getFallbackCategories, getFallbackProducts } from "@/lib/catalog-fallback";
 import { Category, Product, ProductListResponse } from "@/types";
 import { ProductCard } from "@/components/products/product-card";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -29,6 +30,7 @@ export default function HomePage() {
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isUsingFallback, setIsUsingFallback] = useState(false);
 
   useEffect(() => {
     async function loadPageData() {
@@ -40,6 +42,11 @@ export default function HomePage() {
 
         setFeaturedProducts(productsResponse.items.slice(0, 4));
         setCategories(categoriesResponse);
+        setIsUsingFallback(false);
+      } catch {
+        setFeaturedProducts(getFallbackProducts().slice(0, 4));
+        setCategories(getFallbackCategories());
+        setIsUsingFallback(true);
       } finally {
         setIsLoading(false);
       }
@@ -51,6 +58,13 @@ export default function HomePage() {
   return (
     <div className="space-y-24 pb-20">
       <section className="page-shell pt-12">
+        {isUsingFallback ? (
+          <div className="mb-6 rounded-[1.5rem] border border-amber-200 bg-amber-50 px-5 py-4 text-sm leading-7 text-amber-900">
+            The live backend is temporarily unavailable, so the storefront is showing
+            demo catalog data. Login, cart, checkout, and dashboard actions still need
+            the backend to be online.
+          </div>
+        ) : null}
         <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="space-y-8">
             <span className="eyebrow">Track 1 Capstone Project</span>
